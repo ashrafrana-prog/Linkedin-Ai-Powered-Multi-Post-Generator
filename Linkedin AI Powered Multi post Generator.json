@@ -1,0 +1,637 @@
+{
+  "name": "Linkedin Multi post Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.Topic }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1184,
+        240
+      ],
+      "id": "081b196a-8ba3-4a7e-bc79-d348856480b7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1312,
+        240
+      ],
+      "id": "734c357a-a551-4b03-8b03-8b935009b973",
+      "name": "Idea Generation Brain",
+      "credentials": {
+        "openRouterApi": {
+          "id": "wvLDVwBvDP6VQygN",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Topic }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an AI content assistant.\nWhen given a topic, generate two different post ideas about the topic.\nEach idea should be about 100 words maximum and should highlight a distinct angle or perspective on how AI can be applied or create value in steel manufacturing.\nKeep the tone informative, professional, and concise.\nOutput format:\nIdea 1: [text]\nIdea 2: [text]"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -1264,
+        16
+      ],
+      "id": "6538729a-bb96-4f72-9411-e99746ebdf21",
+      "name": "Ideas Generation on given Topic"
+    },
+    {
+      "parameters": {
+        "formTitle": "Linkedin Post",
+        "formDescription": "Creates linkedin post on the given topic",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -1536,
+        16
+      ],
+      "id": "26e99f82-3e6e-42f8-9a1c-eec25b8e1d29",
+      "name": "Content Topic Submission",
+      "webhookId": "40618765-ac5e-430f-8893-2850fd13311c"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Idea_1\": \"AI-driven predictive maintenance reduces equipment downtime and boosts steel plant productivity.\",\n  \"Idea_2\": \"Using AI for real-time process optimization minimizes energy waste and improves product quality in steel manufacturing.\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1056,
+        240
+      ],
+      "id": "d2ce0571-eda1-4ef0-955a-0c530b6d9e47",
+      "name": "Structured Text output of ideas"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert LinkedIn content writer. You have been provided two distinct ideas in “Prompt (User Message) on a topic {{ $('Content Topic Submission').item.json.Topic }}. For each idea, write a LinkedIn post between 150–250 words. Each post should be engaging, professional yet conversational, and optimized for sparking discussion (e.g., include insights, headings, actionable advice, or thought-provoking takes).Include two relevant image URLs for each post seperately which I can download and include them in the final post. Do not merge the ideas, Output them separately as two fields, formatted like this:\nPost 1: [text]  \nPost 2: [text]  \nMake sure each post has its own unique voice, angle, and flow, while staying aligned to the central topic.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -848,
+        16
+      ],
+      "id": "2db84828-9a2b-4fdc-b324-6b01fb09ab62",
+      "name": "Linkedin Post Generator"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        240
+      ],
+      "id": "5ecd1816-bdf1-44d9-b62d-7a7c70ecf76b",
+      "name": "AI post generator",
+      "credentials": {
+        "openRouterApi": {
+          "id": "wvLDVwBvDP6VQygN",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"Post_1\": {\n    \"Text\": \"AI-driven predictive analytics are transforming steel manufacturing by minimizing downtime and optimizing production efficiency. Learn how smart sensors and data-driven insights are shaping the next era of industrial innovation.\",\n    \"Image_URLs\": [\n      \"https://example.com/ai-steel-factory.jpg\",\n      \"https://example.com/smart-sensors-in-steel.jpg\"\n    ]\n  },\n  \"Post_2\": {\n    \"Text\": \"From quality control to energy optimization, AI is reshaping every stage of steel manufacturing. Discover how real-time monitoring and adaptive learning models reduce waste and boost sustainability in the industry.\",\n    \"Image_URLs\": [\n      \"https://example.com/ai-quality-control.jpg\",\n      \"https://example.com/steel-energy-optimization.jpg\"\n    ]\n  }\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -720,
+        240
+      ],
+      "id": "b36940b3-99a1-414b-b73d-364c2e87029f",
+      "name": "Structured Text output with images URLs"
+    },
+    {
+      "parameters": {
+        "person": "AkjKCWUX4q",
+        "text": "={{ $json.Post1 }}",
+        "additionalFields": {
+          "visibility": "PUBLIC"
+        }
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        624,
+        16
+      ],
+      "id": "b9295600-ab24-4a2a-b716-a93e00f6d355",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "vVWPSakJU4thH7jn",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.Post_1.Text,  output.Post_2.Text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        16
+      ],
+      "id": "e5d2e1f6-5cfc-4a28-b90e-2039872a8cd1",
+      "name": "Separate  All posts"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qDYJ6JBYgkrNm01qdQHpnBfoOBgE5qfOmpqhCwArU30",
+          "mode": "list",
+          "cachedResultName": "Linkedin Post Generator",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qDYJ6JBYgkrNm01qdQHpnBfoOBgE5qfOmpqhCwArU30/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qDYJ6JBYgkrNm01qdQHpnBfoOBgE5qfOmpqhCwArU30/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic Name": "={{ $('Content Topic Submission').item.json.Topic }}",
+            "Post1": "={{ $('Linkedin Post Generator').item.json.output.Post_1.Text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Topic Name",
+              "displayName": "Topic Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post1",
+              "displayName": "Post1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -272,
+        -80
+      ],
+      "id": "9ed0b4c8-ae30-439f-93a5-255c685d188a",
+      "name": " add post1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "i9r2ZX4kKCnUywbA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qDYJ6JBYgkrNm01qdQHpnBfoOBgE5qfOmpqhCwArU30",
+          "mode": "list",
+          "cachedResultName": "Linkedin Post Generator",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qDYJ6JBYgkrNm01qdQHpnBfoOBgE5qfOmpqhCwArU30/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 104024282,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qDYJ6JBYgkrNm01qdQHpnBfoOBgE5qfOmpqhCwArU30/edit#gid=104024282"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Topic Name": "={{ $('Content Topic Submission').item.json.Topic }}",
+            "Post2": "={{ $('Linkedin Post Generator').item.json.output.Post_2.Text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Topic Name",
+              "displayName": "Topic Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post2",
+              "displayName": "Post2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -272,
+        112
+      ],
+      "id": "d1e640b9-040c-478e-9c6b-ed5da5108e27",
+      "name": "Add post2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "i9r2ZX4kKCnUywbA",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a60016e5-df88-450c-a3dd-121d15141fd3",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        176,
+        16
+      ],
+      "id": "2c3507d0-6eae-4637-a51d-02d679fa7d61",
+      "name": "Pass only Approved Post",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "notesInFlow": true,
+      "notes": "also pass complete text data of the input  post alongwith approval status"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "skillhub42@gmail.com",
+        "subject": "Approval required",
+        "message": "={{ $json.Post1 }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -48,
+        -80
+      ],
+      "id": "41b9c354-5ba4-4d6d-b261-592deb55ddb2",
+      "name": "Send Post for Human Approval /decline",
+      "webhookId": "69677dd0-ff53-4b84-af90-c72e49d25306",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sKRbOxA0IZ51LhiZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "skillhub42@gmail.com",
+        "subject": "Approval required",
+        "message": "={{ $json.Post2 }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -48,
+        112
+      ],
+      "id": "edf69b5e-01cb-4d16-9a90-4ec22e3935d6",
+      "name": "send post2 for Huan approval/decline",
+      "webhookId": "69677dd0-ff53-4b84-af90-c72e49d25306",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sKRbOxA0IZ51LhiZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "96eee9f3-cac2-46d3-81b1-7428a3021ea1",
+              "name": "data.approved",
+              "value": "={{ $json.data.approved }}",
+              "type": "boolean"
+            },
+            {
+              "id": "fe593e7d-ce2a-4820-96ef-4178ee7799d5",
+              "name": "Post1",
+              "value": "={{ $(' add post1').item.json.Post1 }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        16
+      ],
+      "id": "24d4e2d6-39c6-4232-a175-5c0a648b8a4e",
+      "name": "Map required output"
+    }
+  ],
+  "pinData": {
+    "Content Topic Submission": [
+      {
+        "json": {
+          "Topic": "Role of AI in steel manufacturing",
+          "submittedAt": "2025-10-24T19:24:58.641+02:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Ideas Generation on given Topic",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Idea Generation Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ideas Generation on given Topic",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ideas Generation on given Topic": {
+      "main": [
+        [
+          {
+            "node": "Linkedin Post Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Topic Submission": {
+      "main": [
+        [
+          {
+            "node": "Ideas Generation on given Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Text output of ideas": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Ideas Generation on given Topic",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linkedin Post Generator": {
+      "main": [
+        [
+          {
+            "node": "Separate  All posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI post generator": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Linkedin Post Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Text output with images URLs": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Linkedin Post Generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separate  All posts": {
+      "main": [
+        [
+          {
+            "node": "Add post2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": " add post1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    " add post1": {
+      "main": [
+        [
+          {
+            "node": "Send Post for Human Approval /decline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add post2": {
+      "main": [
+        [
+          {
+            "node": "send post2 for Huan approval/decline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pass only Approved Post": {
+      "main": [
+        [
+          {
+            "node": "Map required output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Post for Human Approval /decline": {
+      "main": [
+        [
+          {
+            "node": "Pass only Approved Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send post2 for Huan approval/decline": {
+      "main": [
+        [
+          {
+            "node": "Pass only Approved Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map required output": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0ef50454-87ba-4c63-b791-fede2bf9886c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "46ed7199f5819d8460351000d7a8088188a5a36cd3262dfcf28b9b96c6271377"
+  },
+  "id": "JO9oDzP0NtLIEdE7",
+  "tags": []
+}
